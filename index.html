@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Ruta albiazul</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#16478e;color:#fff;font:600 18px/1.4 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}p{max-width:30ch}</style></head>
+<body><p id="m">Cargando la ruta…</p>
+<script>
+(async()=>{
+ const m=document.getElementById('m');
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ const abre=async()=>{
+  const k=(location.hash.match(/[0-9a-f]{32}/i)||[])[0];
+  if(!k){m.textContent='Falta la clave. Abre el enlace completo, tal y como te lo han enviado.';return}
+  let b;try{const r=await fetch('ruta.bin');if(!r.ok)throw 0;b=new Uint8Array(await r.arrayBuffer())}catch(e){m.textContent='No hay conexión. Vuelve a intentarlo con cobertura.';return}
+  try{
+   const K=await crypto.subtle.importKey('raw',Uint8Array.from(k.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
+   const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},K,b.slice(12)));
+   document.open();document.write(h);document.close();
+  }catch(e){m.textContent='La clave no es correcta. Pide el enlace completo a quien te lo ha pasado.'}
+ };
+ addEventListener('hashchange',()=>location.reload());abre();
+})();
+</script></body></html>
